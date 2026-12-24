@@ -3,6 +3,16 @@ import {evaluationDate,schoolDateLabel} from '../src/utils/report-period.mjs';im
 const options={date:'2026-10-08',termStartDate:'2026-08-23',classes:[{id:1,name:'خامس',remoteId:'class1'},{id:2,name:'خامس دبلوما'}],school:'غراس',logo:'',teacher:'معلم',followups:[]};
 const student=(id,name,code='9000000000',program='bilingual')=>({id,name,academicId:code,classId:program==='diploma'?2:1,program});
 const evaluation=(studentId,weekId=7,day=0,score=5)=>({studentId,weekId,day,grade:'متفوق',scores:[score],track:'الحفظ',notes:'',writtenFeedback:'توجيه خاص '+studentId,createdAt:'2026-10-15T21:30:00Z'});
+test('complete history includes the earliest and latest lessons for every authorized student',()=>{
+ const records=[{...evaluation(1,1),writtenFeedback:'ملاحظة أول تقييم'},{...evaluation(1,17,4),writtenFeedback:'ملاحظة آخر تقييم'},evaluation(2,3),evaluation(99,2)];
+ const files=weeklyStudentReports([student(1,'الأول'),student(2,'الثاني','9000000001'),student(3,'دون تقييم','9000000002')],records,{...options,period:'all'});
+ assert.equal(files.length,3);
+ const first=files.find(f=>f.studentName==='الأول');
+ for(const text of ['2026-08-23','2026-12-24','ملاحظة أول تقييم','ملاحظة آخر تقييم','التقرير الكامل'])assert.ok(first.content.includes(text),text);
+ for(const file of files)assert.ok(!file.content.includes('توجيه خاص 99'));
+ assert.ok(files.find(f=>f.studentName==='دون تقييم').content.includes('لا يوجد تقييم محفوظ'));
+ assert.ok(files.find(f=>f.studentName==='الثاني').content.includes('توجيه خاص 2'));
+});
 test('full weekly achievements and late-plan note remain visible even when optional notes are hidden',()=>{
  const make=(day,ayah,week=7)=>({...evaluation(1,week,day),track:'الحفظ · إنجاز فردي internal-id',notes:'متابعة الخطة: متأخر عن الخطة\nالمقرر الفعلي: سورة الملك • وصل إلى الآية '+ayah+' (من بداية السورة)\nملاحظة اختيارية'});
  const [file]=weeklyStudentReports([student(1,'طالب')],[make(0,5),make(4,15),make(0,20,8)],{...options,includeNotes:false});
