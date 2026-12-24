@@ -4,7 +4,7 @@ import {Button,Modal} from './ui';
 import {studentCsv,loginCardsDocument,loginCardMarkup,cardStyles,type ExportStudent} from '../utils/student-export.mjs';
 import {loginCardFiles} from '../utils/login-card-files.mjs';
 import {reportZip} from '../utils/report-zip.mjs';
-export function saveStudentFile(content:string,name:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+export function saveStudentFile(content:BlobPart,name:string,type:string){const url=URL.createObjectURL(new Blob([content],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 // Print only the selected report, including when its preview is inside a modal.
 export async function printStudentReport(content:string){
  const frame=document.createElement('iframe');
