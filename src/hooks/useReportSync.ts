@@ -9,7 +9,7 @@ export function useReportSync(){
  const synchronize=useCallback(()=>{
   if(pending.current)return pending.current;
   setSyncing(true);setError('');
-  const request=refresh().then(data=>{if(active.current){setReady(true);setSyncedAt(new Date().toISOString());setError('');}return data;}).catch(error=>{if(active.current)setError('تعذرت مزامنة بيانات التقارير. أعد المحاولة قبل الطباعة أو الإرسال.');throw error;}).finally(()=>{pending.current=null;if(active.current)setSyncing(false);});
+  const request=refresh().then(data=>{if(active.current){setReady(true);setSyncedAt(new Date().toISOString());setError('');}return data;}).catch(error=>{if(active.current)setError(error?.code==='request_timeout'?'استغرقت المزامنة وقتًا أطول من المتوقع. تحقق من الاتصال واضغط تحميل التقارير أو مزامنة بيانات التقارير لإعادة المحاولة.':'تعذرت مزامنة بيانات التقارير. تحقق من الاتصال وأعد المحاولة.');throw error;}).finally(()=>{pending.current=null;if(active.current)setSyncing(false);});
   pending.current=request;return request;
  },[refresh]);
  useEffect(()=>{

@@ -44,10 +44,10 @@ export async function loadRemoteDatabase():Promise<{db:Database;userId:string;se
   supabase.from('classes').select('id,name,program_id,stage,grade,section').eq('active',true).order('program_id').order('stage').order('grade').order('section'),
   supabase.from('teacher_class_assignments').select('teacher_id,class_id'),
   supabase.from('students').select('id,full_name,national_id,program_id,class_id,account_status,active').eq('active',true).order('full_name'),
-  readAllPages<RemoteEvaluationRow>(()=>supabase.rpc('visible_evaluations').order('id')),
+  readAllPages<RemoteEvaluationRow>(()=>supabase.rpc('visible_evaluations').order('id'),1000),
   supabase.from('recitation_submissions').select('id,student_id,status,submitted_at,submitted_by,grade,teacher_notes,evaluated_at,evaluated_by,storage_path,media_type,plan_entry_id,assignment,file_name,mime_type,file_size'),
   supabase.from('notifications').select('id,student_id,title,body,page,read_at,created_at').order('created_at',{ascending:false}),
-  readAllPages<RemotePlanRow>(()=>supabase.rpc('my_quran_plan').order('id')),supabase.from('platform_settings').select('school,term,year,term_start_date').eq('id',true).single(),supabase.from('platform_presentation').select('*').eq('id',true).single(),readClassPlans(),
+  readAllPages<RemotePlanRow>(()=>supabase.rpc('my_quran_plan').order('id'),1000),supabase.from('platform_settings').select('school,term,year,term_start_date').eq('id',true).single(),supabase.from('platform_presentation').select('*').eq('id',true).single(),readClassPlans(),
  ]);
  if(profileResult.error)throw profileResult.error;
  for(const result of [classesResult,assignmentsResult,studentsResult,evaluationsResult,recitationsResult,notificationsResult,plansResult,settingsResult])if(result.error)throw result.error;
