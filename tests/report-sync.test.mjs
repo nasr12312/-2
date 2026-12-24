@@ -4,6 +4,17 @@ import {createLatestLoad} from '../src/utils/latest-load.mjs';
 import {currentStudentReport,prepareCurrentReport} from '../src/utils/current-student-report.mjs';
 const deferred=()=>{let resolve,reject;const promise=new Promise((yes,no)=>{resolve=yes;reject=no;});return {promise,resolve,reject};};
 
+test('a stalled refresh times out, can be retried, and never commits a late response',async()=>{
+ const stalled=deferred(),commits=[];let calls=0;
+ const loader=createLatestLoad(()=>++calls===1?stalled.promise:Promise.resolve('fresh'),value=>commits.push(value),{timeoutMs:10});
+ await assert.rejects(loader.run(),error=>error.code==='request_timeout');
+ assert.deepEqual(commits,[]);
+ assert.equal(await loader.run(),'fresh');
+ stalled.resolve('late-old-data');
+ await new Promise(resolve=>setImmediate(resolve));
+ assert.deepEqual(commits,['fresh']);
+});
+
 test('a slow old refresh cannot replace newer saved grades and all waiting readers receive the latest result',async()=>{
  const first=deferred(),second=deferred(),commits=[];let calls=0;
  const loader=createLatestLoad(()=>++calls===1?first.promise:second.promise,value=>commits.push(value));
